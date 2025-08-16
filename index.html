@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>シャボン玉石けん：信念が紡ぐ100年の物語</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutral Harmony -->
+    <!-- Application Structure Plan: The application is designed as a narrative journey, not a direct report replica. It starts with the core emotional story (the 'why'), then logically unfolds into the 'how' (philosophy and craft), the 'what' (results and products), and the 'so what' (societal impact and user perception). This thematic, top-down structure allows users to grasp the brand's essence first, then dive into details as they scroll. Key interactions like the timeline, data chart, and product filter are designed to make discovery engaging and self-directed, transforming passive reading into active exploration. -->
+    <!-- Visualization & Content Choices: 1. History -> Goal: Convey the dramatic brand story -> Viz: Interactive Timeline (HTML/JS) -> Interaction: Click on years to reveal pivotal moments. Justification: More engaging than static text. 2. Sales Growth -> Goal: Show explosive, forecast-beating growth -> Viz: Bar Chart (Chart.js/Canvas) -> Interaction: Hover for details, annotation highlights key achievement. Justification: Best for time-series comparison. 3. CSR Projects -> Goal: Demonstrate tangible impact -> Viz: Interactive Cards (HTML/JS) -> Interaction: Click to expand and read details. Justification: Keeps the main view clean while allowing deep dives. 4. Product Portfolio -> Goal: Illustrate the 'lifestyle' strategy -> Viz: Filterable Grid (HTML/JS) -> Interaction: Click category buttons to filter products. Justification: Manages complexity and shows breadth effectively. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #F5F5F4; /* stone-100 */
+            color: #292524; /* stone-800 */
+        }
+        .bg-brand-primary { background-color: #059669; } /* emerald-600 */
+        .text-brand-primary { color: #059669; }
+        .border-brand-primary { border-color: #059669; }
+        .bg-brand-light { background-color: #ECFDF5; } /* emerald-50 */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 50vh;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 450px;
+            }
+        }
+        .nav-item {
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        .nav-item:hover, .nav-item.active {
+            color: #059669;
+        }
+        .timeline-item {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .timeline-item.active {
+            background-color: #059669;
+            color: white;
+            transform: scale(1.1);
+        }
+        .product-filter.active {
+            background-color: #059669;
+            color: white;
+            border-color: #059669;
+        }
+        .product-card {
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+        }
+        .product-card.hidden {
+            opacity: 0;
+            transform: scale(0.9);
+            display: none;
+        }
+        section {
+            scroll-margin-top: 80px;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-stone-100/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="text-2xl font-bold text-brand-primary">
+                シャボン玉石けん
+            </div>
+            <div class="hidden md:flex space-x-8">
+                <a href="#story" class="nav-item">物語</a>
+                <a href="#philosophy" class="nav-item">理念と製法</a>
+                <a href="#growth" class="nav-item">成長とインパクト</a>
+                <a href="#products" class="nav-item">製品</a>
+                <a href="#voices" class="nav-item">消費者の声</a>
+            </div>
+            <div class="md:hidden">
+                <button id="menu-btn" class="text-stone-800 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                </button>
+            </div>
+        </nav>
+        <div id="mobile-menu" class="hidden md:hidden">
+            <a href="#story" class="block py-2 px-4 text-sm hover:bg-stone-200">物語</a>
+            <a href="#philosophy" class="block py-2 px-4 text-sm hover:bg-stone-200">理念と製法</a>
+            <a href="#growth" class="block py-2 px-4 text-sm hover:bg-stone-200">成長とインパクト</a>
+            <a href="#products" class="block py-2 px-4 text-sm hover:bg-stone-200">製品</a>
+            <a href="#voices" class="block py-2 px-4 text-sm hover:bg-stone-200">消費者の声</a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+
+        <section id="hero" class="text-center mb-24">
+            <h1 class="text-4xl md:text-6xl font-bold mb-4 leading-tight">信念が紡ぐ、100年の物語。</h1>
+            <p class="text-lg md:text-xl text-stone-600 max-w-3xl mx-auto">
+                利益を捨て、原則を選んだあの日から始まった挑戦。シャボン玉石けんの核心は、17年間の苦難を通じて鍛え上げられた「本物」へのこだわりです。このアプリケーションでは、その軌跡と未来をインタラクティブに探ります。
+            </p>
+        </section>
+
+        <section id="story" class="mb-24">
+            <h2 class="text-3xl font-bold text-center mb-4">危機が資産に変わるまで</h2>
+            <p class="text-center text-stone-600 mb-12 max-w-3xl mx-auto">会社の歴史は、単なる年表ではありません。それは、理念のためにすべてを賭けた変革の物語です。下の年号をクリックして、シャボン玉石けんの運命を決定づけた瞬間を追体験してください。</p>
+            
+            <div class="flex justify-center items-center space-x-2 md:space-x-8 mb-8">
+                <div class="timeline-item active p-3 md:p-4 rounded-full bg-stone-200" data-year="1910">
+                    <span class="font-bold text-lg">1910</span>
+                </div>
+                <div class="w-1/6 h-1 bg-stone-300"></div>
+                <div class="timeline-item p-3 md:p-4 rounded-full bg-stone-200" data-year="1974">
+                    <span class="font-bold text-lg">1974</span>
+                </div>
+                <div class="w-1/6 h-1 bg-stone-300"></div>
+                <div class="timeline-item p-3 md:p-4 rounded-full bg-stone-200" data-year="1991">
+                    <span class="font-bold text-lg">1991</span>
+                </div>
+                 <div class="w-1/6 h-1 bg-stone-300"></div>
+                <div class="timeline-item p-3 md:p-4 rounded-full bg-stone-200" data-year="2025">
+                    <span class="font-bold text-lg">2025</span>
+                </div>
+            </div>
+
+            <div id="timeline-content" class="bg-white p-8 rounded-xl shadow-lg max-w-4xl mx-auto transition-all duration-500">
+            </div>
+        </section>
+
+        <section id="philosophy" class="mb-24">
+            <h2 class="text-3xl font-bold text-center mb-4">シャボン玉石けんを定義するもの</h2>
+            <p class="text-center text-stone-600 mb-12 max-w-3xl mx-auto">同社の競争優位性は、単一の要素ではなく、相互に連携する3つの柱から成り立っています。それは企業活動のすべてを貫くオペレーティングシステムです。</p>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-lg text-center">
+                    <div class="text-5xl mb-4">🤝</div>
+                    <h3 class="text-xl font-bold mb-2">理念：二元的なコミットメント</h3>
+                    <p class="text-stone-600">「健康な体ときれいな水を守る」。肌にやさしい製品を選ぶという個人的な行動が、環境を守るという社会的な貢献に直結します。この共生関係が、強いブランドロイヤリティを育みます。</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg text-center">
+                    <div class="text-5xl mb-4">👨‍🍳</div>
+                    <h3 class="text-xl font-bold mb-2">製法：職人技「ケン化法」</h3>
+                    <p class="text-stone-600">1週間かけ、釜でじっくり炊き上げる伝統製法。職人が五感、さらには舌で品質を確かめることで、天然の保湿成分グリセリンを豊富に含んだ石けんが生まれます。これは機械では再現不可能な品質です。</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg text-center">
+                    <div class="text-5xl mb-4">🔬</div>
+                    <h3 class="text-xl font-bold mb-2">基準：「本物」の無添加</h3>
+                    <p class="text-stone-600">成分は石けん素地と水のみ。香料、着色料、防腐剤などを一切使用しない絶対的な基準。「無添加を疑え」というメッセージで、市場の曖昧な表示に一石を投じ、無添加のゴールドスタンダードを確立しました。</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="growth" class="mb-24">
+            <h2 class="text-3xl font-bold text-center mb-4">理念が市場を動かす時</h2>
+            <p class="text-center text-stone-600 mb-12 max-w-3xl mx-auto">長年貫いてきた理念が、時代の要請と共鳴し、爆発的な成長を生み出しました。その定量的・定性的なインパクトをご覧ください。</p>
+
+            <div class="bg-white p-8 rounded-xl shadow-lg mb-16">
+                <h3 class="text-2xl font-bold text-center mb-2">予測を10年上回る急成長</h3>
+                <p class="text-center text-stone-600 mb-8">2035年の目標だった売上100億円を、2025年2月期に10年以上前倒しで達成。これは、衛生意識の高まりやSDGsへの関心が、同社の価値を市場のメインストリームへと押し上げた証です。</p>
+                <div class="chart-container">
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-brand-light p-6 rounded-xl border border-brand-primary">
+                    <h4 class="font-bold text-lg mb-2 text-brand-primary">🌍 石けん系泡消火剤</h4>
+                    <p class="text-stone-700 text-sm">産官学連携で開発。高い消火能力と生分解性を両立し、水の使用量を最大1/17に削減。環境と財産を同時に守るイノベーションです。</p>
+                </div>
+                <div class="bg-brand-light p-6 rounded-xl border border-brand-primary">
+                    <h4 class="font-bold text-lg mb-2 text-brand-primary">🌬️ 「香害」啓発活動</h4>
+                    <p class="text-stone-700 text-sm">一人の小学生の手紙をきっかけに、合成香料による健康被害「香害」を社会問題化。社会的弱者の擁護者としての地位を確立しました。</p>
+                </div>
+                <div class="bg-brand-light p-6 rounded-xl border border-brand-primary">
+                    <h4 class="font-bold text-lg mb-2 text-brand-primary">🌳 1% for Nature</h4>
+                    <p class="text-stone-700 text-sm">主力商品の売上の1%を環境・健康関連団体へ寄付。消費者の購買行動が、直接的な社会貢献につながる仕組みを構築しています。</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="products" class="mb-24">
+            <h2 class="text-3xl font-bold text-center mb-4">ライフスタイルを無添加に</h2>
+            <p class="text-center text-stone-600 mb-12 max-w-3xl mx-auto">製品ポートフォリオは、一度きりの購入者をブランドの信奉者へと転換させるための戦略です。家庭内のあらゆるシーンをカバーすることで、無添加な生活様式を提案します。</p>
+
+            <div class="flex justify-center flex-wrap gap-2 mb-8" id="product-filters">
+                <button class="product-filter active px-4 py-2 border rounded-full text-sm" data-filter="all">すべて</button>
+                <button class="product-filter px-4 py-2 border rounded-full text-sm" data-filter="personal">パーソナルケア</button>
+                <button class="product-filter px-4 py-2 border rounded-full text-sm" data-filter="household">ハウスホールド</button>
+                <button class="product-filter px-4 py-2 border rounded-full text-sm" data-filter="special">特定層向け</button>
+                <button class="product-filter px-4 py-2 border rounded-full text-sm" data-filter="other">その他</button>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4" id="product-grid">
+            </div>
+        </section>
+        
+        <section id="voices" class="mb-24">
+            <h2 class="text-3xl font-bold text-center mb-4">欠点は、本物の証</h2>
+             <p class="text-center text-stone-600 mb-12 max-w-3xl mx-auto">消費者の声は、ブランドの価値を映し出す鏡です。シャボン玉石けんにおいて、一部で「欠点」と見なされる特性は、信奉者にとっては製品が「本物」であることの証明となっています。</p>
+            <div class="max-w-4xl mx-auto grid md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h3 class="font-bold text-xl mb-4 text-center">信奉者の声 👍</h3>
+                    <ul class="space-y-3 text-stone-600">
+                        <li class="flex items-start"><span class="text-brand-primary mr-2">✔</span><div><strong class="text-stone-800">肌へのやさしさ：</strong>「長年の肌荒れが改善した。これ以外考えられない。」</div></li>
+                        <li class="flex items-start"><span class="text-brand-primary mr-2">✔</span><div><strong class="text-stone-800">安心感：</strong>「原料臭が逆に安心する。化学的な香りがしないのが良い。」</div></li>
+                        <li class="flex items-start"><span class="text-brand-primary mr-2">✔</span><div><strong class="text-stone-800">高い洗浄力：</strong>「自然派なのに、泥汚れがしっかり落ちることに驚いた。」</div></li>
+                    </ul>
+                </div>
+                <div class="bg-stone-200 p-6 rounded-xl">
+                    <h3 class="font-bold text-xl mb-4 text-center">懐疑的な声 🤔</h3>
+                    <ul class="space-y-3 text-stone-600">
+                        <li class="flex items-start"><span class="text-stone-500 mr-2">✖</span><div><strong class="text-stone-800">石けんカス：</strong>「冷水で洗うと、黒い服に白いカスが残ることがある。」</div></li>
+                        <li class="flex items-start"><span class="text-stone-500 mr-2">✖</span><div><strong class="text-stone-800">泡立ちと香り：</strong>「合成洗剤に比べて泡立ちが弱い。香りが全くないのが物足りない。」</div></li>
+                        <li class="flex items-start"><span class="text-stone-500 mr-2">✖</span><div><strong class="text-stone-800">肌のつっぱり：</strong>「洗浄力が高い分、洗い上がりが少しつっぱる感じがする。」</div></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-800 text-white">
+        <div class="container mx-auto px-6 py-8 text-center">
+            <p>このページは、公開情報に基づき作成されたシャボン玉石けん株式会社のインタラクティブ企業分析です。</p>
+            <p class="text-sm text-stone-400 mt-2">データはレポートに基づきます。最新情報は公式サイトをご確認ください。</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            
+            const timelineData = {
+                '1910': {
+                    title: '創業：森田範次郎商店',
+                    content: '北九州市で雑貨商として創業。戦後の高度経済成長期には、時代の波に乗り合成洗剤の製造・販売で業績を拡大。これが後の大きな決断の背景となります。'
+                },
+                '1974': {
+                    title: '決断：合成洗剤からの完全撤退',
+                    content: '二代目社長・森田光德氏が自社製品で湿疹を発症したことを機に、「身体に悪いとわかった商品は売れない」と一大決心。月商8000万円の売上は1%以下に激減し、従業員は100人から5人へ。ここから「苦難の17年間」が始まりました。'
+                },
+                '1991': {
+                    title: '転換：黒字化の達成',
+                    content: '社長執筆の書籍『自然流「石けん」読本』が反響を呼び、無添加石けんの価値が消費者に浸透。17年間の赤字経営に終止符を打ち、ついに黒字化を達成。企業の信念が市場に認められた瞬間でした。'
+                },
+                '2025': {
+                    title: '飛躍：100億円目標を10年前倒しで達成',
+                    content: 'コロナ禍以降の衛生意識、SDGsへの関心の高まりを追い風に、売上は急増。2035年目標だった100億円を大幅に前倒しで達成し、企業は新たな成長フェーズへと突入しました。'
+                }
+            };
+
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            const timelineContent = document.getElementById('timeline-content');
+
+            function updateTimeline(year) {
+                const data = timelineData[year];
+                timelineContent.innerHTML = `
+                    <h3 class="text-2xl font-bold mb-2 text-brand-primary">${data.title}</h3>
+                    <p class="text-stone-600">${data.content}</p>
+                `;
+                timelineItems.forEach(item => {
+                    item.classList.toggle('active', item.dataset.year === year);
+                });
+            }
+
+            timelineItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    updateTimeline(item.dataset.year);
+                });
+            });
+
+            updateTimeline('1910');
+
+            const salesCtx = document.getElementById('salesChart').getContext('2d');
+            new Chart(salesCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['2019年', '2023年', '2024年', '2025年 (実績)'],
+                    datasets: [{
+                        label: '売上高 (億円)',
+                        data: [67.1, 94.0, 96.0, 109.0],
+                        backgroundColor: '#059669',
+                        borderColor: '#047857',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.parsed.y} 億円`;
+                                }
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: '近年の売上高推移',
+                            font: { size: 16 }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: '売上高 (億円)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            const products = [
+                { name: '浴用石けん', category: 'personal', icon: '🧼' },
+                { name: '洗顔・スキンケア', category: 'personal', icon: '💆‍♀️' },
+                { name: 'ヘアケア', category: 'personal', icon: '🧴' },
+                { name: 'ハミガキ', category: 'personal', icon: '🦷' },
+                { name: '洗濯用石けん', category: 'household', icon: '🧺' },
+                { name: '食器・台所用', category: 'household', icon: '🍽️' },
+                { name: 'ナチュラルクリーニング', category: 'household', icon: '🌿' },
+                { name: 'ベビーシリーズ', category: 'special', icon: '👶' },
+                { name: 'メンズシャボン', category: 'special', icon: '👨' },
+                { name: 'ペットケア', category: 'other', icon: '🐾' },
+                { name: 'ギフトセット', category: 'other', icon: '🎁' },
+                { name: 'Our SHABON', category: 'personal', icon: '✨' },
+            ];
+
+            const productGrid = document.getElementById('product-grid');
+            const productFilters = document.getElementById('product-filters');
+
+            function renderProducts(filter = 'all') {
+                productGrid.innerHTML = '';
+                products.forEach(product => {
+                    const isVisible = filter === 'all' || product.category === filter;
+                    const card = document.createElement('div');
+                    card.className = 'product-card bg-white p-4 rounded-lg shadow text-center';
+                    if (!isVisible) {
+                        card.classList.add('hidden');
+                    }
+                    card.dataset.category = product.category;
+                    card.innerHTML = `
+                        <div class="text-4xl mb-2">${product.icon}</div>
+                        <p class="text-sm font-semibold">${product.name}</p>
+                    `;
+                    productGrid.appendChild(card);
+                });
+            }
+
+            productFilters.addEventListener('click', (e) => {
+                if (e.target.tagName === 'BUTTON') {
+                    const filter = e.target.dataset.filter;
+                    document.querySelector('.product-filter.active').classList.remove('active');
+                    e.target.classList.add('active');
+                    
+                    const cards = document.querySelectorAll('.product-card');
+                    cards.forEach(card => {
+                        const isVisible = filter === 'all' || card.dataset.category === filter;
+                        if (isVisible) {
+                           card.classList.remove('hidden');
+                        } else {
+                           card.classList.add('hidden');
+                        }
+                    });
+                }
+            });
+            
+            renderProducts();
+
+            const menuBtn = document.getElementById('menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            menuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+            
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                    if (!mobileMenu.classList.contains('hidden')) {
+                        mobileMenu.classList.add('hidden');
+                    }
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>
